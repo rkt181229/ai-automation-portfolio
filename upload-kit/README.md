@@ -31,8 +31,16 @@ Everything needed to list the three design projects on **Contra**, **Upwork** an
 | Platform | State |
 |---|---|
 | Upwork | **Live.** 3 Catalog projects, approved and visible |
-| Contra | Not posted yet — needs your login |
+| Contra | **Live.** 3 work items published, newest first on the profile |
 | LinkedIn | Not posted yet — needs your login |
+
+Contra work items (published):
+
+1. *Client Proposal PDF — Six Sections, Built from Code* — skill: Presentation Designer
+2. *Instagram Carousel Designer — 6 Slides from One Content File* — skill: Graphic Designer
+3. *Conversion-First B2B Landing Page + Lead Capture* — skill: Web Designer
+
+Each has a 1200×675 cover (`upload-kit/images/*_contra_1200x675.jpg`), a short summary and a link to its folder on GitHub.
 
 Upwork projects (all under Project Catalog, `Approved`):
 
@@ -44,12 +52,11 @@ Two things to tune in the Upwork dashboard when you have a minute: each project 
 
 ## What still needs you
 
-**Contra and LinkedIn are signed out.** Both open in the browser as a stranger, so nothing can be posted until a login happens.
+**LinkedIn is signed out.** It opens in the browser as a stranger, so nothing can be posted until a login happens.
 
 Fastest path:
-1. In the browser panel, open https://contra.com/login and sign in.
-2. Same for https://www.linkedin.com/login.
-3. Tell me "signed in". I will then add the three projects to Contra and post the LinkedIn document post.
+1. In the browser panel, open https://www.linkedin.com/login and sign in.
+2. Tell me "signed in". I will then post the carousel as a document post.
 
 I will not ask for your password and I will not type one. You sign in; I do the rest.
 
