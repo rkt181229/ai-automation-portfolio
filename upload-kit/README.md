@@ -26,14 +26,30 @@ Everything needed to list the three design projects on **Contra**, **Upwork** an
 
 ---
 
+## Status
+
+| Platform | State |
+|---|---|
+| Upwork | **Live.** 3 Catalog projects, approved and visible |
+| Contra | Not posted yet — needs your login |
+| LinkedIn | Not posted yet — needs your login |
+
+Upwork projects (all under Project Catalog, `Approved`):
+
+1. *I will design a high-converting web landing page for your B2B SaaS* — $450 / $850 / $1,500, 5 / 8 / 12 days
+2. *I will design an Instagram carousel template with 6 branded slides* — $250 / $650 / $1,200, 4 / 7 / 10 days
+3. *I will design a business proposal and pitch deck PDF* — $350 / $500 / $850, 3 / 4 / 6 days
+
+Two things to tune in the Upwork dashboard when you have a minute: each project has 1–2 gallery images (add the two extra screenshots from `media/`), and you can set your own cover image.
+
 ## What still needs you
 
-**The sites are signed out.** LinkedIn, Contra and Upwork all open in the browser as a stranger, so nothing can be posted until a login happens.
+**Contra and LinkedIn are signed out.** Both open in the browser as a stranger, so nothing can be posted until a login happens.
 
 Fastest path:
-1. In the browser panel, open https://www.linkedin.com/login and sign in (email + password + any code).
-2. Do the same on https://contra.com/login and https://www.upwork.com/ab/account-security/login.
-3. Tell me "signed in". I will then open the right pages, paste the text from this kit and save the projects.
+1. In the browser panel, open https://contra.com/login and sign in.
+2. Same for https://www.linkedin.com/login.
+3. Tell me "signed in". I will then add the three projects to Contra and post the LinkedIn document post.
 
 I will not ask for your password and I will not type one. You sign in; I do the rest.
 
