@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Proposal PDF Designer — Branded A4 Decks</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+      background: #0b1220;
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+    header {
+      padding: 1.6rem clamp(1rem, 4vw, 2.5rem) 1.2rem;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      background: linear-gradient(135deg, #0b1220, #1e1b4b);
+    }
+    .tag {
+      display: inline-block; margin-bottom: 0.6rem; padding: 0.22rem 0.6rem;
+      border-radius: 999px; background: rgba(99, 102, 241, 0.18);
+      color: #a5b4fc; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    header h1 { margin: 0 0 0.3rem; font-size: 1.45rem; letter-spacing: -0.02em; }
+    header p { margin: 0; color: #94a3b8; font-size: 0.9rem; }
+    main {
+      display: grid; grid-template-columns: 330px 1fr; gap: 1.4rem;
+      padding: 1.4rem clamp(1rem, 4vw, 2.5rem) 3rem; align-items: start;
+    }
+    .panel {
+      background: #101a2f; border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 16px; padding: 1.2rem;
+    }
+    .panel h2 { margin: 0 0 0.9rem; font-size: 0.95rem; color: #cbd5e1; }
+    .field { margin-bottom: 1rem; }
+    .field label {
+      display: block; font-size: 0.74rem; text-transform: uppercase;
+      letter-spacing: 0.07em; color: #94a3b8; margin-bottom: 0.4rem;
+    }
+    select, button {
+      width: 100%; font: inherit; font-size: 0.9rem; padding: 0.6rem 0.7rem;
+      border-radius: 9px; border: 1px solid rgba(148, 163, 184, 0.25);
+      background: #0b1220; color: #e2e8f0;
+    }
+    button {
+      cursor: pointer; border: none; font-weight: 700; padding: 0.75rem;
+      background: linear-gradient(135deg, #6366f1, #4338ca);
+      box-shadow: 0 12px 26px -16px rgba(99, 102, 241, 0.9);
+    }
+    button:disabled { opacity: 0.6; cursor: default; }
+    .meta { font-size: 0.78rem; color: #94a3b8; margin-top: 0.8rem; min-height: 1.1rem; line-height: 1.5; }
+    .card {
+      background: #101a2f; border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 16px; padding: 1rem 1.2rem; margin-bottom: 1rem;
+    }
+    .card h3 { margin: 0 0 0.4rem; font-size: 1rem; }
+    .card p { margin: 0; font-size: 0.84rem; color: #94a3b8; }
+    .badges { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.6rem; }
+    .badge {
+      font-size: 0.72rem; font-weight: 700; padding: 0.2rem 0.55rem;
+      border-radius: 999px; background: rgba(99, 102, 241, 0.16); color: #a5b4fc;
+    }
+    .frame-wrap {
+      background: #0f172a; border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 14px; overflow: hidden; min-height: 620px;
+      display: flex; flex-direction: column; gap: 0.9rem; align-items: center;
+      justify-content: center; color: #64748b; font-size: 0.9rem;
+      text-align: center; padding: 1rem;
+    }
+    .page-img {
+      width: 100%; max-width: 720px; display: block; border-radius: 6px;
+      border: 1px solid rgba(148, 163, 184, 0.25); background: #fff;
+      box-shadow: 0 18px 36px -26px rgba(0, 0, 0, 0.9);
+    }
+    .download {
+      display: inline-block; margin-top: 0.9rem; font-size: 0.84rem;
+      padding: 0.5rem 0.85rem; border-radius: 8px;
+      background: rgba(163, 230, 53, 0.14); color: #bef264;
+      border: 1px solid rgba(163, 230, 53, 0.3); text-decoration: none;
+    }
+    @media (max-width: 900px) {
+      main { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <span class="tag">Demo #6 · Presentation &amp; PDF Design</span>
+    <h1>Client Proposal PDF Designer</h1>
+    <p>Pick a proposal preset. The server builds a branded 6-section A4 PDF with a cover, pricing table and signature block.</p>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h2>Deck controls</h2>
+      <div class="field">
+        <label for="proposal">Proposal preset</label>
+        <select id="proposal"></select>
+      </div>
+      <button id="generate">Build the PDF</button>
+      <p class="meta" id="meta">Ready.</p>
+      <p class="meta">
+        6 sections: executive summary, scope of work, delivery timeline, investment,
+        why work with me, next steps — plus a full-bleed cover page.
+      </p>
+    </section>
+
+    <section>
+      <div class="card">
+        <h3 id="card-title">No PDF built yet</h3>
+        <p id="card-sub">Choose a preset and press “Build the PDF”.</p>
+        <div class="badges" id="badges"></div>
+        <a class="download" id="download" hidden href="#">Download PDF</a>
+      </div>
+      <div class="frame-wrap" id="frame-wrap">The generated PDF pages will appear here.</div>
+    </section>
+  </main>
+
+  <script>
+    const select = document.getElementById("proposal");
+    const meta = document.getElementById("meta");
+    const wrap = document.getElementById("frame-wrap");
+    const title = document.getElementById("card-title");
+    const sub = document.getElementById("card-sub");
+    const badges = document.getElementById("badges");
+    const download = document.getElementById("download");
+    const button = document.getElementById("generate");
+
+    let proposals = [];
+
+    fetch("/api/proposals")
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        proposals = data.proposals;
+        proposals.forEach(function (p) {
+          const option = document.createElement("option");
+          option.value = p.id;
+          option.textContent = p.title;
+          select.appendChild(option);
+        });
+      });
+
+    button.addEventListener("click", async function () {
+      button.disabled = true;
+      meta.textContent = "Building the PDF…";
+      try {
+        const res = await fetch("/api/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ proposal_id: select.value }),
+        });
+        if (!res.ok) {
+          const body = await res.json();
+          throw new Error(body.detail || "Build failed");
+        }
+        const data = await res.json();
+
+        title.textContent = data.title;
+        sub.textContent = "Prepared for " + data.client + " · " + data.size_kb + " KB · " + data.generated_at;
+        badges.innerHTML = "";
+        ["fixed price", "A4 · 6 sections", "cover + signature block"].forEach(function (label) {
+          const span = document.createElement("span");
+          span.className = "badge";
+          span.textContent = label;
+          badges.appendChild(span);
+        });
+        download.hidden = false;
+        download.href = data.download_url;
+
+        wrap.innerHTML = "";
+        (data.pages || []).forEach(function (url, index) {
+          const img = document.createElement("img");
+          img.className = "page-img";
+          img.src = url;
+          img.alt = "Proposal page " + (index + 1);
+          wrap.appendChild(img);
+        });
+        meta.textContent = "Built at " + data.generated_at + " · " + data.pages.length + " pages";
+      } catch (err) {
+        meta.textContent = err.message;
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

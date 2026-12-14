@@ -20,12 +20,18 @@ Helps B2B founders, agencies, and service businesses save **15+ hours/week** by 
 **Core Skills:**  
 `AI Agent Development` · `Lead Generation` · `Chatbot Development` · `Workflow Automation` · `n8n` · `Python` · `API Integration` · `Web Design` · `Graphic Design` · `Social Media Design` · `Presentation & PDF Design`
 
+**Every skill now has a shipped demo:** AI automation = projects 01–03, Web Design = 04, Graphic & Social Media Design = 05, Presentation & PDF Design = 06.
+
 **Standard Pricing Benchmarks:**
 - **Upwork Hourly Rate:** `$30.00/hr`
 - **Contra Hourly Tier:** `$25 - $50/hr`
 - **Fixed-Price Productized Services (Contra):**
   1. *Custom AI Lead Enrichment & Cold Outreach System* — **`$250`** (4-day delivery)
   2. *Custom RAG Website & Knowledge Base AI Chatbot* — **`$350`** (5-day delivery)
+- **Fixed-Price Design Services (new, projects 04–06):**
+  1. *Conversion-First Landing Page + Lead Form* — **`$450`** (5-day delivery)
+  2. *Instagram Carousel Design System (6 slides + theme)* — **`$250`** (4-day delivery)
+  3. *Branded Client Proposal PDF + template* — **`$350`** (3-day delivery)
 
 ---
 
@@ -36,6 +42,9 @@ Helps B2B founders, agencies, and service businesses save **15+ hours/week** by 
 - **Project 1 Folder:** https://github.com/rkt181229/ai-automation-portfolio/tree/main/01-ai-lead-gen-outreach-engine
 - **Project 2 Folder:** https://github.com/rkt181229/ai-automation-portfolio/tree/main/02-custom-rag-ai-chatbot
 - **Project 3 Folder:** https://github.com/rkt181229/ai-automation-portfolio/tree/main/03-n8n-workflow-automation-suite
+- **Project 4 Folder:** https://github.com/rkt181229/ai-automation-portfolio/tree/main/04-conversion-landing-page
+- **Project 5 Folder:** https://github.com/rkt181229/ai-automation-portfolio/tree/main/05-instagram-carousel-designer
+- **Project 6 Folder:** https://github.com/rkt181229/ai-automation-portfolio/tree/main/06-proposal-pdf-designer
 
 ### Upwork (Profile + 3 Published Portfolio Projects with Screenshots, MP4s & GitHub Cards)
 - **Profile URL:** https://www.upwork.com/freelancers/~019ee886e495077ad7
@@ -100,10 +109,51 @@ D:\ai-freelance-portfolio\
 │   ├── requirements.txt
 │   └── README.md                            # Includes Mermaid architecture diagram & ROI breakdown
 │
-├── media\                                   # High-res 1440px screenshots + MP4/WebP demo recordings
+├── 04-conversion-landing-page\              # Project 4 (FastAPI + static site, port 8504) — Web Design
+│   ├── main.py                              # Serves the page + lead capture API (see route list below)
+│   ├── static\index.html                    # Full landing page (9 sections, one CTA)
+│   ├── static\styles.css                    # Design system + responsive grid
+│   ├── static\app.js                        # Form submit, validation feedback, counter
+│   ├── data\demo_requests.json              # Saved CTA form submissions (seeded with 2)
+│   ├── .env.example
+│   ├── requirements.txt
+│   └── README.md
+│
+├── 05-instagram-carousel-designer\          # Project 5 (FastAPI + Pillow, port 8505) — Graphic & Social Design
+│   ├── carousel_designer.py                 # 3 themes, font fallbacks, text wrap, 5 slide layouts
+│   ├── content_presets.py                   # 2 carousels: AI agency + dental clinic
+│   ├── main.py                              # Render API + zip download
+│   ├── static\index.html                    # Designer UI with slide grid
+│   ├── output\                              # Rendered 1080x1350 PNGs (git-ignored, created on run)
+│   ├── .gitignore
+│   ├── .env.example
+│   ├── requirements.txt
+│   └── README.md
+│
+├── 06-proposal-pdf-designer\                # Project 6 (FastAPI + ReportLab, port 8506) — PDF & Presentation
+│   ├── deck_builder.py                      # Cover, tables, footer, page numbers + PyMuPDF page previews
+│   ├── proposal_data.py                     # 2 full proposal presets with prices and timelines
+│   ├── main.py                              # Build API + PDF download
+│   ├── static\index.html                    # Designer UI with page-by-page preview
+│   ├── output\                              # Generated PDFs + page PNGs (git-ignored)
+│   ├── .gitignore
+│   ├── .env.example
+│   ├── requirements.txt
+│   └── README.md
+│
+├── media\                                   # High-res screenshots + MP4/WebP demo recordings + PDF page PNGs
 │   ├── 01-lead-gen-engine\                  # 3 PNGs + walkthrough MP4 & WebP
 │   ├── 02-rag-chatbot\                      # 3 PNGs + walkthrough MP4 & WebP
-│   └── 03-n8n-automation\                   # 3 PNGs + walkthrough MP4 & WebP
+│   ├── 03-n8n-automation\                   # 3 PNGs + walkthrough MP4 & WebP
+│   ├── 04-conversion-landing-page\          # Full page + hero + pricing + CTA form
+│   ├── 05-carousel-design\                  # 2 UI shots + 2 rendered slides (1080x1350)
+│   └── 06-proposal-pdf\                     # UI shot + 3 rendered PDF pages
+│
+├── upload-kit\                              # Copy-paste listing text for Contra, Upwork, LinkedIn
+│   ├── README.md                            # Order of images, steps per platform, 3 checks
+│   ├── 04-landing-page.md
+│   ├── 05-carousel-designer.md
+│   └── 06-proposal-pdf.md
 │
 └── linkedin-assets\                         # Brand & design showcase assets (visually verified)
     ├── linkedin_cover_banner.png            # 1584 x 396 px LinkedIn cover banner
@@ -138,6 +188,33 @@ D:\ai-freelance-portfolio\
 | POST | `/webhook/inbound-lead-triage` | Inbound lead webhook (same path as the n8n trigger) |
 | POST | `/api/dispatch` | Run the simulator pipeline from the UI |
 
+**Project 4 — Landing Page + Lead Capture (`main.py`):**
+| Method | Route | Purpose |
+|---|---|---|
+| GET | `/` | The landing page |
+| GET | `/api/config` | Brand config |
+| GET | `/api/stats` | Request count + last request time |
+| POST | `/api/demo-request` | Validate and save a CTA form submission |
+| GET | `/api/demo-requests` | List saved requests |
+| GET | `/api/demo-requests/export` | Download requests as CSV |
+
+**Project 5 — Carousel Designer (`main.py`):**
+| Method | Route | Purpose |
+|---|---|---|
+| GET | `/` | Designer UI |
+| GET | `/api/presets` | Content presets + slide counts |
+| GET | `/api/themes` | Theme names + accent colors |
+| POST | `/api/generate` | Render all slides, return their URLs |
+| GET | `/api/download/{preset}/{theme}` | Download the slide set as a zip |
+
+**Project 6 — Proposal PDF Designer (`main.py`):**
+| Method | Route | Purpose |
+|---|---|---|
+| GET | `/` | Designer UI |
+| GET | `/api/proposals` | Proposal presets |
+| POST | `/api/generate` | Build the PDF + PNG page previews |
+| GET | `/api/download/{proposal_id}` | Download the built PDF |
+
 ---
 
 ## 4. How to Run All 3 Projects Locally (PowerShell)
@@ -162,6 +239,26 @@ cd D:\ai-freelance-portfolio\03-n8n-workflow-automation-suite
 ..\.venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8503
 ```
 
+**Project 4 — Conversion Landing Page (`http://127.0.0.1:8504`):**
+```powershell
+cd D:\ai-freelance-portfolio\04-conversion-landing-page
+..\.venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8504
+```
+
+**Project 5 — Instagram Carousel Designer (`http://127.0.0.1:8505`):**
+```powershell
+cd D:\ai-freelance-portfolio\05-instagram-carousel-designer
+..\.venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8505
+```
+
+**Project 6 — Proposal PDF Designer (`http://127.0.0.1:8506`):**
+```powershell
+cd D:\ai-freelance-portfolio\06-proposal-pdf-designer
+..\.venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8506
+```
+
+> Projects 04–06 need no API keys. Project 05 needs Pillow, project 06 needs ReportLab + PyMuPDF; both are in the shared `.venv`.
+
 > **Note on `.venv` after drive move:** Always invoke tools via `..\.venv\Scripts\python.exe -m <module>` (rather than calling `.exe` wrappers directly) because the venv was moved from `C:` to `D:`.
 
 ---
@@ -180,4 +277,6 @@ cd D:\ai-freelance-portfolio\03-n8n-workflow-automation-suite
 1. **Contra Final 11% (Owner Action Only):** Complete **Verify identity & add a payout account** on Contra to reach 100% profile completion and unlock payment links.
 2. **Upwork Growth:** Create 2–3 fixed-price **Upwork Project Catalog** offerings mirroring the Contra Services (`$250` Lead Gen Engine, `$350` RAG Chatbot, `$300` n8n Lead Triage Setup) and prepare reusable proposal templates linking directly to the GitHub demos and walkthrough MP4s.
 3. **LinkedIn Content Launch:** Publish `linkedin-assets/sample_ig_carousel.pdf` as Ravi's first native LinkedIn Document post with a `"DM 'DEMO'"` CTA, and start connecting with B2B agency founders, SaaS RevOps leaders, and dental/real estate decision-makers.
-4. **Client Delivery Workflow:** When a client hires Ravi for a custom build, clone the closest project folder (`01`, `02`, or `03`) as a clean starter template, configure `DEMO_MODE=false` with the client's own Gemini/OpenAI/n8n credentials, customize branding/KB/CRM mappings, and deliver within 3–7 days.
+4. **Client Delivery Workflow:** When a client hires Ravi for a custom build, clone the closest project folder (`01`–`06`) as a clean starter template, configure `DEMO_MODE=false` with the client's own Gemini/OpenAI/n8n credentials, customize branding/KB/CRM mappings, and deliver within 3–7 days.
+5. **Post the 3 new design projects (owner action):** the code, screenshots, titles, descriptions, tags and prices for projects 04–06 are ready in `upload-kit/`. The posting itself must be done by Ravi, because it needs his Contra, Upwork and LinkedIn logins.
+6. **Make the demos public (optional):** all apps run on `127.0.0.1`. Deploy 04–06 to a host (Render, Railway, Fly.io) to give clients clickable links instead of screenshots.

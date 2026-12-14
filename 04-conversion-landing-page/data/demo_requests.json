@@ -1,0 +1,22 @@
+[
+  {
+    "id": "DR-1001",
+    "timestamp": "2026-12-13 14:22 UTC",
+    "name": "Marcus Hale",
+    "email": "marcus@haleplumbing.com",
+    "company": "Hale Plumbing & HVAC",
+    "team_size": "12-25 techs",
+    "message": "We miss about 30% of after-hours calls. Can the dispatcher cover nights?",
+    "source": "hero-cta"
+  },
+  {
+    "id": "DR-1002",
+    "timestamp": "2026-12-13 18:05 UTC",
+    "name": "Priya Raman",
+    "email": "priya@northgridfm.com",
+    "company": "NorthGrid Facilities",
+    "team_size": "60+ techs",
+    "message": "Need the ROI sheet for a 60-tech rollout before our Monday review.",
+    "source": "pricing-cta"
+  }
+]
