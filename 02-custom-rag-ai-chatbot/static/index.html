@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Custom RAG Knowledge Base & Lead-Capture Chatbot</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif; }
+    .chat-scroll::-webkit-scrollbar { width: 6px; }
+    .chat-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+  <!-- Top Nav -->
+  <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center font-bold text-white shadow">AI</div>
+      <div>
+        <h1 class="text-base font-semibold tracking-tight text-white">Custom RAG Knowledge Base & Lead-Capture Chatbot</h1>
+        <p class="text-xs text-slate-400">Multi-tenant grounded Q&amp;A with source citations + automated booking lead capture</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-3">
+      <label class="flex items-center gap-2 text-xs bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-lg cursor-pointer">
+        <input id="demoToggle" type="checkbox" checked class="accent-emerald-500" />
+        <span id="modeLabel" class="text-emerald-400 font-medium">Demo Mock Mode</span>
+      </label>
+      <div class="flex bg-slate-800 p-1 rounded-lg border border-slate-700 text-xs font-medium">
+        <button id="tabChatBtn" onclick="switchView('chat')" class="px-3 py-1.5 rounded-md bg-sky-600 text-white">💬 Live Chatbot</button>
+        <button id="tabLeadsBtn" onclick="switchView('leads')" class="px-3 py-1.5 rounded-md text-slate-300 hover:text-white flex items-center gap-1.5">
+          📋 Captured Leads <span id="leadsBadge" class="bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded-full text-[11px]">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto p-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+    <!-- Left Sidebar: Business Preset & KB Upload -->
+    <aside class="lg:col-span-4 space-y-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">1. Select Business Preset</h2>
+        <div id="presetList" class="space-y-2.5"></div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">2. Upload Custom Business FAQ</h2>
+        <p class="text-xs text-slate-400 mb-3">Upload a <code class="text-sky-300">.txt</code> or <code class="text-sky-300">.pdf</code> FAQ/brochure to train the active tenant's RAG index live.</p>
+        <form id="uploadForm" class="space-y-2.5">
+          <input id="kbFile" type="file" accept=".txt,.md,.pdf" class="block w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-800 file:text-sky-300 hover:file:bg-slate-700" />
+          <button type="submit" class="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-white transition">
+            📄 Index Document into RAG Engine
+          </button>
+        </form>
+        <div id="uploadStatus" class="text-xs mt-2 text-slate-400"></div>
+        <div id="uploadedFilesList" class="mt-2 flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Quick Demo Prompts</h2>
+        <div id="sampleQuestions" class="flex flex-col gap-2"></div>
+      </div>
+    </aside>
+
+    <!-- Right Main Area: Chat Widget OR Admin Leads Table -->
+    <section class="lg:col-span-8 flex flex-col">
+      <!-- Chat View -->
+      <div id="chatView" class="bg-slate-900 border border-slate-800 rounded-2xl flex flex-col h-[680px] overflow-hidden shadow-xl">
+        <!-- Embeddable Widget Header -->
+        <div id="widgetHeader" class="px-5 py-4 border-b border-slate-800 bg-gradient-to-r from-slate-900 to-slate-800 flex items-center justify-between">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <h3 id="activeTenantName" class="font-semibold text-white text-sm">Loading...</h3>
+            </div>
+            <p id="activeTenantTagline" class="text-xs text-slate-400 mt-0.5"></p>
+          </div>
+          <button onclick="resetChat()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300">
+            ↻ Reset Chat
+          </button>
+        </div>
+
+        <!-- Messages -->
+        <div id="chatMessages" class="flex-1 overflow-y-auto p-5 space-y-4 chat-scroll bg-slate-950/40"></div>
+
+        <!-- Input -->
+        <form id="chatForm" class="p-4 border-t border-slate-800 bg-slate-900 flex gap-2.5">
+          <input
+            id="chatInput"
+            type="text"
+            placeholder="Ask about pricing, hours, listings, or say 'I want to book a consultation'..."
+            class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-500"
+            autocomplete="off"
+          />
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-sm font-semibold text-white transition">
+            Send
+          </button>
+        </form>
+      </div>
+
+      <!-- Captured Leads Admin Tab -->
+      <div id="leadsView" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 min-h-[680px] flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-semibold text-white">Captured Leads Admin Dashboard</h2>
+            <p class="text-xs text-slate-400">Leads captured automatically by the AI concierge during pricing &amp; booking conversations.</p>
+          </div>
+          <a href="/api/leads/export" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition">
+            📥 Export Leads CSV
+          </a>
+        </div>
+        <div class="overflow-x-auto flex-1">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400 uppercase">
+                <th class="py-2.5 px-3">ID</th>
+                <th class="py-2.5 px-3">Business</th>
+                <th class="py-2.5 px-3">Lead Name</th>
+                <th class="py-2.5 px-3">Email / Phone</th>
+                <th class="py-2.5 px-3">Preferred Time</th>
+                <th class="py-2.5 px-3">Inquiry</th>
+                <th class="py-2.5 px-3">Status</th>
+              </tr>
+            </thead>
+            <tbody id="leadsTableBody" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let tenants = [];
+    let activeTenantId = "apex_dental";
+    let sessionId = "sess-" + Math.random().toString(36).slice(2, 10);
+
+    function formatMarkdown(text) {
+      return text
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+        .replace(/\*(.*?)\*/g, "<em>$1</em>")
+        .replace(/`(.*?)`/g, "<code class='bg-slate-800 px-1 py-0.5 rounded text-sky-300'>$1</code>")
+        .replace(/\n/g, "<br>");
+    }
+
+    function appendMessage(role, text, citations = [], leadCaptured = null) {
+      const container = document.getElementById("chatMessages");
+      const wrap = document.createElement("div");
+      wrap.className = role === "user" ? "flex justify-end" : "flex justify-start";
+
+      const bubble = document.createElement("div");
+      bubble.className = role === "user"
+        ? "max-w-[80%] rounded-2xl rounded-br-sm bg-sky-600 text-white px-4 py-2.5 text-sm leading-relaxed shadow"
+        : "max-w-[85%] rounded-2xl rounded-bl-sm bg-slate-800 border border-slate-700 text-slate-100 px-4 py-3 text-sm leading-relaxed shadow";
+
+      let html = `<div>${formatMarkdown(text)}</div>`;
+
+      if (citations && citations.length > 0) {
+        html += `<div class="mt-2.5 pt-2 border-t border-slate-700/80 space-y-1">
+          <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Verified Sources</div>
+          <div class="flex flex-wrap gap-1.5">`;
+        for (const c of citations) {
+          html += `<span title="${c.excerpt.replace(/"/g, '&quot;')}" class="inline-flex items-center gap-1 text-[11px] bg-slate-900 border border-slate-700 text-sky-300 px-2 py-0.5 rounded-full">📚 ${c.source}</span>`;
+        }
+        html += `</div></div>`;
+      }
+
+      if (leadCaptured) {
+        html += `<div class="mt-2.5 px-3 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs flex items-center justify-between">
+          <span>✅ Lead saved to Admin Dashboard (${leadCaptured.id})</span>
+          <button onclick="switchView('leads')" class="underline font-semibold ml-2">View Lead →</button>
+        </div>`;
+      }
+
+      bubble.innerHTML = html;
+      wrap.appendChild(bubble);
+      container.appendChild(wrap);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function renderSidebar() {
+      const list = document.getElementById("presetList");
+      list.innerHTML = "";
+      for (const t of tenants) {
+        const active = t.id === activeTenantId;
+        const btn = document.createElement("button");
+        btn.className = `w-full text-left p-3 rounded-xl border transition ${
+          active ? "bg-sky-500/15 border-sky-500 text-white" : "bg-slate-950/60 border-slate-800 text-slate-300 hover:border-slate-700"
+        }`;
+        btn.onclick = () => selectTenant(t.id);
+        btn.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-sm">${t.name}</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">${t.chunk_count} chunks</span>
+          </div>
+          <div class="text-xs text-slate-400 mt-0.5">${t.tagline}</div>
+        `;
+        list.appendChild(btn);
+      }
+
+      const activeTenant = tenants.find(t => t.id === activeTenantId);
+      if (activeTenant) {
+        document.getElementById("activeTenantName").textContent = activeTenant.name;
+        document.getElementById("activeTenantTagline").textContent = activeTenant.tagline;
+
+        const qBox = document.getElementById("sampleQuestions");
+        qBox.innerHTML = "";
+        for (const q of activeTenant.sample_questions) {
+          const b = document.createElement("button");
+          b.className = "text-left text-xs px-3 py-2 rounded-xl bg-slate-950/70 hover:bg-slate-800 border border-slate-800 text-slate-300 transition";
+          b.textContent = "→ " + q;
+          b.onclick = () => sendChatMessage(q);
+          qBox.appendChild(b);
+        }
+
+        const filesBox = document.getElementById("uploadedFilesList");
+        filesBox.innerHTML = "";
+        for (const f of activeTenant.uploaded_files || []) {
+          const pill = document.createElement("span");
+          pill.className = "text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
+          pill.textContent = "✓ " + f;
+          filesBox.appendChild(pill);
+        }
+      }
+    }
+
+    async function selectTenant(tid) {
+      activeTenantId = tid;
+      await resetChat();
+      renderSidebar();
+    }
+
+    async function resetChat() {
+      await fetch("/api/session/reset", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ session_id: sessionId }),
+      });
+      sessionId = "sess-" + Math.random().toString(36).slice(2, 10);
+      document.getElementById("chatMessages").innerHTML = "";
+      const activeTenant = tenants.find(t => t.id === activeTenantId);
+      if (activeTenant) {
+        appendMessage("bot", activeTenant.welcome);
+      }
+    }
+
+    async function sendChatMessage(message) {
+      const text = message.trim();
+      if (!text) return;
+      appendMessage("user", text);
+      document.getElementById("chatInput").value = "";
+
+      const demoMode = document.getElementById("demoToggle").checked;
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            session_id: sessionId,
+            tenant_id: activeTenantId,
+            message: text,
+            demo_mode: demoMode,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          appendMessage("bot", "⚠️ " + (data.detail || "Error generating response."));
+          return;
+        }
+        appendMessage("bot", data.reply, data.citations, data.lead_captured);
+        if (data.lead_captured) {
+          await loadLeads();
+        }
+      } catch (err) {
+        appendMessage("bot", "⚠️ Connection error: " + err.message);
+      }
+    }
+
+    async function loadLeads() {
+      const res = await fetch("/api/leads");
+      const data = await res.json();
+      const leads = data.leads || [];
+      document.getElementById("leadsBadge").textContent = leads.length;
+      const tbody = document.getElementById("leadsTableBody");
+      tbody.innerHTML = "";
+      for (const l of leads) {
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-slate-800/40";
+        tr.innerHTML = `
+          <td class="py-3 px-3 font-mono text-sky-300">${l.id}</td>
+          <td class="py-3 px-3 font-medium text-white">${l.business}</td>
+          <td class="py-3 px-3 text-slate-200">${l.name}</td>
+          <td class="py-3 px-3 text-slate-300">${l.contact}</td>
+          <td class="py-3 px-3 text-slate-300">${l.preferred_time}</td>
+          <td class="py-3 px-3 text-slate-400 max-w-xs truncate">${l.inquiry_topic}</td>
+          <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-medium">${l.status}</span></td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    function switchView(view) {
+      const chatView = document.getElementById("chatView");
+      const leadsView = document.getElementById("leadsView");
+      const chatBtn = document.getElementById("tabChatBtn");
+      const leadsBtn = document.getElementById("tabLeadsBtn");
+      if (view === "chat") {
+        chatView.classList.remove("hidden");
+        leadsView.classList.add("hidden");
+        chatBtn.className = "px-3 py-1.5 rounded-md bg-sky-600 text-white";
+        leadsBtn.className = "px-3 py-1.5 rounded-md text-slate-300 hover:text-white flex items-center gap-1.5";
+      } else {
+        chatView.classList.add("hidden");
+        leadsView.classList.remove("hidden");
+        leadsBtn.className = "px-3 py-1.5 rounded-md bg-sky-600 text-white flex items-center gap-1.5";
+        chatBtn.className = "px-3 py-1.5 rounded-md text-slate-300 hover:text-white";
+        loadLeads();
+      }
+    }
+
+    document.getElementById("chatForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      sendChatMessage(document.getElementById("chatInput").value);
+    });
+
+    document.getElementById("demoToggle").addEventListener("change", (e) => {
+      const lbl = document.getElementById("modeLabel");
+      if (e.target.checked) {
+        lbl.textContent = "Demo Mock Mode";
+        lbl.className = "text-emerald-400 font-medium";
+      } else {
+        lbl.textContent = "Live AI API Mode";
+        lbl.className = "text-amber-400 font-medium";
+      }
+    });
+
+    document.getElementById("uploadForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fileInput = document.getElementById("kbFile");
+      const status = document.getElementById("uploadStatus");
+      if (!fileInput.files.length) {
+        status.textContent = "Please choose a .txt or .pdf file first.";
+        return;
+      }
+      const fd = new FormData();
+      fd.append("tenant_id", activeTenantId);
+      fd.append("file", fileInput.files[0]);
+      status.textContent = "Indexing document...";
+      const res = await fetch("/api/upload-kb", { method: "POST", body: fd });
+      const data = await res.json();
+      if (!res.ok) {
+        status.textContent = "Error: " + (data.detail || "Upload failed");
+        return;
+      }
+      status.textContent = `Indexed "${data.filename}" (+${data.chunks_added} chunks). Ask a question about it now!`;
+      fileInput.value = "";
+      await initConfig(false);
+    });
+
+    async function initConfig(reset = true) {
+      const res = await fetch("/api/config");
+      const data = await res.json();
+      tenants = data.tenants;
+      document.getElementById("demoToggle").checked = data.demo_mode;
+      renderSidebar();
+      await loadLeads();
+      if (reset) await resetChat();
+    }
+
+    initConfig(true);
+  </script>
+</body>
+</html>

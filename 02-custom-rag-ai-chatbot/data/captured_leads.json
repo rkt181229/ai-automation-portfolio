@@ -1,0 +1,46 @@
+[
+  {
+    "timestamp": "2026-12-14 06:32 UTC",
+    "tenant_id": "apex_dental",
+    "business": "Apex Dental Studio",
+    "name": "Priya Sharma",
+    "contact": "priya.sharma@example.com",
+    "preferred_time": "My name is Priya Sharma, , Thursday at 3 PM",
+    "inquiry_topic": "How much do porcelain veneers and Invisalign cost?",
+    "status": "New Lead",
+    "id": "LD-1004"
+  },
+  {
+    "timestamp": "2026-12-14 06:23 UTC",
+    "tenant_id": "apex_dental",
+    "business": "Apex Dental Studio",
+    "name": "Jordan Lee",
+    "contact": "jordan@test.com",
+    "preferred_time": "My name is Jordan Lee, , Friday at 2pm",
+    "inquiry_topic": "How much are porcelain veneers and can I book?",
+    "status": "New Lead",
+    "id": "LD-1003"
+  },
+  {
+    "id": "LD-1001",
+    "timestamp": "2026-12-14 09:15 UTC",
+    "tenant_id": "apex_dental",
+    "business": "Apex Dental Studio",
+    "name": "Olivia Bennett",
+    "contact": "olivia.bennett@example.com",
+    "preferred_time": "Thursday at 2:30 PM",
+    "inquiry_topic": "Porcelain Veneers & Smile Makeover Consultation",
+    "status": "New Lead"
+  },
+  {
+    "id": "LD-1002",
+    "timestamp": "2026-12-14 09:42 UTC",
+    "tenant_id": "skyline_realty",
+    "business": "Skyline Realty",
+    "name": "Carlos Mendez",
+    "contact": "+1 (305) 555-0194",
+    "preferred_time": "Saturday morning at 11:00 AM",
+    "inquiry_topic": "Private Viewing \u2014 The Aurelia Penthouse ($4.85M)",
+    "status": "VIP Qualified"
+  }
+]

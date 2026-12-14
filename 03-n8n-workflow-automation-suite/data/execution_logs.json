@@ -1,0 +1,112 @@
+[
+  {
+    "execution_id": "EXEC-62661",
+    "timestamp": "2026-12-14 06:34:22 UTC",
+    "company": "IndieLaunch Studio",
+    "name": "Samir Roy",
+    "email": "samir@indielaunch.dev",
+    "budget": "$1,500",
+    "timeline": "Exploring for next quarter",
+    "lead_score": 5,
+    "tier": "STANDARD",
+    "summary": "Standard inbound inquiry from IndieLaunch Studio ($1,500, Exploring for next quarter) exploring automation options.",
+    "recommended_action": "Log in CRM, send starter scope questionnaire & sample workflow video, nurture on Day 3.",
+    "slack_preview": null,
+    "auto_reply_subject": "Thanks for reaching out to us, Samir!",
+    "auto_reply_body": "Hi Samir,\n\nThanks for contacting us about IndieLaunch Studio! I reviewed your note and would be glad to share a quick 2-minute sample workflow showing how we connect AI agents with your existing tools.\n\nReply with your #1 manual bottleneck and I'll send a tailored scope + timeline.\n\nBest,\nRavi",
+    "engine_mode": "Demo Mock Mode",
+    "latency_ms": 145,
+    "nodes": [
+      {
+        "node": "1. Inbound Lead Webhook",
+        "status": "success",
+        "detail": "Received POST payload for IndieLaunch Studio"
+      },
+      {
+        "node": "2. Normalize Lead Payload",
+        "status": "success",
+        "detail": "Normalized fields for Samir Roy <samir@indielaunch.dev>"
+      },
+      {
+        "node": "3. AI Lead Qualifier Agent",
+        "status": "success",
+        "detail": "Score: 5/10 \u00b7 Tier: STANDARD (Demo Mock Mode)"
+      },
+      {
+        "node": "4. Conditional Router (High Value vs Standard)",
+        "status": "success",
+        "detail": "Routed to FALSE branch (STANDARD)"
+      },
+      {
+        "node": "5. Google Sheets / CRM Append",
+        "status": "success",
+        "detail": "Appended row to sheet 'CRM_Leads' (Tier: STANDARD, Score: 5)"
+      },
+      {
+        "node": "6. Slack VIP Sales Alert",
+        "status": "skipped",
+        "detail": "Skipped for STANDARD tier (no alert fatigue)"
+      },
+      {
+        "node": "7. Gmail Personalized Auto-Reply",
+        "status": "success",
+        "detail": "Sent to samir@indielaunch.dev \u00b7 Subject: \"Thanks for reaching out to us, Samir!\""
+      }
+    ]
+  },
+  {
+    "execution_id": "EXEC-29034",
+    "timestamp": "2026-12-14 06:33:49 UTC",
+    "company": "NovaCRM Enterprise",
+    "name": "Rachel Adams",
+    "email": "rachel.adams@novacrm.io",
+    "budget": "$25,000+",
+    "timeline": "Immediate (within 2 weeks)",
+    "lead_score": 10,
+    "tier": "HIGH_VALUE",
+    "summary": "High-priority B2B inquiry from NovaCRM Enterprise ($25,000+, Immediate (within 2 weeks)) seeking immediate AI/workflow automation.",
+    "recommended_action": "Assign senior solutions architect + send priority Calendly booking link within 10 minutes.",
+    "slack_preview": "\ud83d\udd25 HIGH-VALUE INBOUND LEAD (Score 10/10) | NovaCRM Enterprise (Rachel Adams) | Budget: $25,000+ | High-priority B2B inquiry from NovaCRM Enterprise ($25,000+, Immediate (within 2 weeks)) seeking immediate AI/workflow automation.",
+    "auto_reply_subject": "Priority walkthrough for NovaCRM Enterprise's automation project",
+    "auto_reply_body": "Hi Rachel,\n\nThanks for reaching out about automating workflows at NovaCRM Enterprise. Based on your goals and timeline (Immediate (within 2 weeks)), this is a great fit for our rapid 3-7 day implementation sprint.\n\nI've flagged your request as priority\u2014here is a direct link to grab a 15-minute architecture walkthrough tomorrow: https://cal.example.com/ravi-vip\n\nBest,\nRavi",
+    "engine_mode": "Demo Mock Mode",
+    "latency_ms": 145,
+    "nodes": [
+      {
+        "node": "1. Inbound Lead Webhook",
+        "status": "success",
+        "detail": "Received POST payload for NovaCRM Enterprise"
+      },
+      {
+        "node": "2. Normalize Lead Payload",
+        "status": "success",
+        "detail": "Normalized fields for Rachel Adams <rachel.adams@novacrm.io>"
+      },
+      {
+        "node": "3. AI Lead Qualifier Agent",
+        "status": "success",
+        "detail": "Score: 10/10 \u00b7 Tier: HIGH_VALUE (Demo Mock Mode)"
+      },
+      {
+        "node": "4. Conditional Router (High Value vs Standard)",
+        "status": "success",
+        "detail": "Routed to TRUE branch (HIGH_VALUE VIP)"
+      },
+      {
+        "node": "5. Google Sheets / CRM Append",
+        "status": "success",
+        "detail": "Appended row to sheet 'CRM_Leads' (Tier: HIGH_VALUE, Score: 10)"
+      },
+      {
+        "node": "6. Slack VIP Sales Alert (#sales-vip-leads)",
+        "status": "success",
+        "detail": "\ud83d\udd25 HIGH-VALUE INBOUND LEAD (Score 10/10) | NovaCRM Enterprise (Rachel Adams) | Budget: $25,000+ | High-priority B2B inquiry from NovaCRM Enterprise ($25,000+, Immediate (within 2 weeks)) seeking immediate AI/workflow automation."
+      },
+      {
+        "node": "7. Gmail Personalized Auto-Reply",
+        "status": "success",
+        "detail": "Sent to rachel.adams@novacrm.io \u00b7 Subject: \"Priority walkthrough for NovaCRM Enterprise's automation project\""
+      }
+    ]
+  }
+]

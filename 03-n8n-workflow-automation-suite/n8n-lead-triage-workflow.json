@@ -1,0 +1,222 @@
+{
+  "name": "AI Inbound Lead Triage, Qualification & CRM Sync",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "inbound-lead-triage",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "node-webhook-trigger",
+      "name": "Inbound Lead Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300],
+      "webhookId": "inbound-lead-triage-v1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "f1", "name": "lead_name", "value": "={{ $json.body.name || $json.name }}", "type": "string" },
+            { "id": "f2", "name": "lead_email", "value": "={{ $json.body.email || $json.email }}", "type": "string" },
+            { "id": "f3", "name": "company", "value": "={{ $json.body.company || $json.company }}", "type": "string" },
+            { "id": "f4", "name": "budget", "value": "={{ $json.body.budget || $json.budget }}", "type": "string" },
+            { "id": "f5", "name": "timeline", "value": "={{ $json.body.timeline || $json.timeline }}", "type": "string" },
+            { "id": "f6", "name": "message", "value": "={{ $json.body.message || $json.message }}", "type": "string" },
+            { "id": "f7", "name": "received_at", "value": "={{ $now.toISO() }}", "type": "string" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-normalize",
+      "name": "Normalize Lead Payload",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "x-goog-api-key", "value": "={{ $env.GEMINI_API_KEY }}" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"contents\": [\n    {\n      \"parts\": [\n        {\n          \"text\": \"You are a B2B Sales Triage AI Agent. Qualify this inbound lead and return ONLY valid JSON with keys: lead_score (1-10 integer), tier (HIGH_VALUE if score >= 8 else STANDARD), summary (1 sentence), recommended_action (1 sentence), auto_reply_subject (string), auto_reply_body (concise 60-word email).\\n\\nLead: \" + JSON.stringify($json)\n        }\n      ]\n    }\n  ],\n  \"generationConfig\": {\n    \"responseMimeType\": \"application/json\",\n    \"temperature\": 0.2\n  }\n}",
+        "options": {}
+      },
+      "id": "node-ai-qualifier",
+      "name": "AI Lead Qualifier Agent",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json.candidates?.[0]?.content?.parts?.[0]?.text || '{}';\nconst parsed = JSON.parse(raw);\nconst lead = $('Normalize Lead Payload').first().json;\nreturn [{\n  json: {\n    ...lead,\n    lead_score: Number(parsed.lead_score || 5),\n    tier: parsed.tier || (Number(parsed.lead_score) >= 8 ? 'HIGH_VALUE' : 'STANDARD'),\n    summary: parsed.summary || 'Inbound B2B inquiry qualified by AI.',\n    recommended_action: parsed.recommended_action || 'Follow up within 24 hours.',\n    auto_reply_subject: parsed.auto_reply_subject || `Thanks for reaching out, ${lead.lead_name}`,\n    auto_reply_body: parsed.auto_reply_body || `Hi ${lead.lead_name}, thanks for your inquiry!`\n  }\n}];"
+      },
+      "id": "node-parse-ai",
+      "name": "Parse AI Qualification",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [900, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": false, "leftValue": "", "typeValidation": "strict" },
+          "conditions": [
+            {
+              "id": "cond-high-value",
+              "leftValue": "={{ $json.tier }}",
+              "rightValue": "HIGH_VALUE",
+              "operator": { "type": "string", "operation": "equals" }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "node-router",
+      "name": "Conditional Router (High Value vs Standard)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1120, 300]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": { "__rl": true, "value": "YOUR_GOOGLE_SHEET_ID", "mode": "id" },
+        "sheetName": { "__rl": true, "value": "CRM_Leads", "mode": "name" },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ $json.received_at }}",
+            "Name": "={{ $json.lead_name }}",
+            "Email": "={{ $json.lead_email }}",
+            "Company": "={{ $json.company }}",
+            "Budget": "={{ $json.budget }}",
+            "AI_Score": "={{ $json.lead_score }}",
+            "Tier": "={{ $json.tier }}",
+            "AI_Summary": "={{ $json.summary }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "node-crm-high",
+      "name": "Google Sheets / CRM Append (VIP)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [1380, 180]
+    },
+    {
+      "parameters": {
+        "channel": "#sales-vip-leads",
+        "text": "=:fire: *HIGH-VALUE INBOUND LEAD (Score {{ $json.lead_score }}/10)*\n*Company:* {{ $json.company }} ({{ $json.lead_name }})\n*Budget:* {{ $json.budget }} | *Timeline:* {{ $json.timeline }}\n*AI Summary:* {{ $json.summary }}\n*Next Step:* {{ $json.recommended_action }}",
+        "otherOptions": {}
+      },
+      "id": "node-slack-vip",
+      "name": "Slack VIP Sales Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [1620, 180]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": { "__rl": true, "value": "YOUR_GOOGLE_SHEET_ID", "mode": "id" },
+        "sheetName": { "__rl": true, "value": "CRM_Leads", "mode": "name" },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ $json.received_at }}",
+            "Name": "={{ $json.lead_name }}",
+            "Email": "={{ $json.lead_email }}",
+            "Company": "={{ $json.company }}",
+            "Budget": "={{ $json.budget }}",
+            "AI_Score": "={{ $json.lead_score }}",
+            "Tier": "={{ $json.tier }}",
+            "AI_Summary": "={{ $json.summary }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "node-crm-standard",
+      "name": "Google Sheets / CRM Append (Standard)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [1380, 420]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.lead_email }}",
+        "subject": "={{ $json.auto_reply_subject }}",
+        "message": "={{ $json.auto_reply_body }}",
+        "options": {}
+      },
+      "id": "node-gmail-reply",
+      "name": "Gmail Personalized Auto-Reply",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [1860, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"status\": \"processed\", \"tier\": $json.tier, \"lead_score\": $json.lead_score, \"company\": $json.company } }}",
+        "options": {}
+      },
+      "id": "node-respond",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [2080, 300]
+    }
+  ],
+  "connections": {
+    "Inbound Lead Webhook": {
+      "main": [[{ "node": "Normalize Lead Payload", "type": "main", "index": 0 }]]
+    },
+    "Normalize Lead Payload": {
+      "main": [[{ "node": "AI Lead Qualifier Agent", "type": "main", "index": 0 }]]
+    },
+    "AI Lead Qualifier Agent": {
+      "main": [[{ "node": "Parse AI Qualification", "type": "main", "index": 0 }]]
+    },
+    "Parse AI Qualification": {
+      "main": [[{ "node": "Conditional Router (High Value vs Standard)", "type": "main", "index": 0 }]]
+    },
+    "Conditional Router (High Value vs Standard)": {
+      "main": [
+        [{ "node": "Google Sheets / CRM Append (VIP)", "type": "main", "index": 0 }],
+        [{ "node": "Google Sheets / CRM Append (Standard)", "type": "main", "index": 0 }]
+      ]
+    },
+    "Google Sheets / CRM Append (VIP)": {
+      "main": [[{ "node": "Slack VIP Sales Alert", "type": "main", "index": 0 }]]
+    },
+    "Slack VIP Sales Alert": {
+      "main": [[{ "node": "Gmail Personalized Auto-Reply", "type": "main", "index": 0 }]]
+    },
+    "Google Sheets / CRM Append (Standard)": {
+      "main": [[{ "node": "Gmail Personalized Auto-Reply", "type": "main", "index": 0 }]]
+    },
+    "Gmail Personalized Auto-Reply": {
+      "main": [[{ "node": "Respond to Webhook", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

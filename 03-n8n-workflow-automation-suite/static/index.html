@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>n8n Automated Inbound Lead Triage & CRM Sync Suite</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+  <header class="border-b border-slate-800 bg-slate-900/90 px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 to-rose-600 flex items-center justify-center font-bold text-white shadow">n8n</div>
+      <div>
+        <h1 class="text-base font-semibold text-white">Automated Inbound Lead Triage &amp; CRM Sync Suite</h1>
+        <p class="text-xs text-slate-400">Webhook Trigger → AI Qualifier Agent → VIP/Standard Router → Google Sheets/CRM → Slack &amp; Gmail Auto-Reply</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2.5">
+      <label class="flex items-center gap-2 text-xs bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-lg cursor-pointer">
+        <input id="demoToggle" type="checkbox" checked class="accent-emerald-500" />
+        <span id="modeLabel" class="text-emerald-400 font-medium">Demo Mock Mode</span>
+      </label>
+      <a href="/api/workflow-json" class="px-3.5 py-2 rounded-lg bg-orange-600 hover:bg-orange-500 text-xs font-semibold text-white transition">
+        ⬇ Download n8n Workflow JSON
+      </a>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto p-5 space-y-5">
+    <!-- KPI Strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+        <div class="text-xs text-slate-400">Inquiries Processed</div>
+        <div id="statTotal" class="text-2xl font-bold text-white mt-1">0</div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+        <div class="text-xs text-slate-400">High-Value VIP Routed</div>
+        <div id="statVip" class="text-2xl font-bold text-emerald-400 mt-1">0</div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+        <div class="text-xs text-slate-400">Standard Tier Routed</div>
+        <div id="statStd" class="text-2xl font-bold text-sky-400 mt-1">0</div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+        <div class="text-xs text-slate-400">Avg End-to-End Latency</div>
+        <div id="statLatency" class="text-2xl font-bold text-amber-400 mt-1">0 ms</div>
+      </div>
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Left: Client Inquiry Webhook Simulator -->
+      <section class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+        <div>
+          <h2 class="text-sm font-semibold text-white">Client Inquiry Webhook Simulator</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Fire a real JSON webhook payload to test the n8n triage pipeline.</p>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="fillPreset('enterprise')" class="text-[11px] px-2.5 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/25">
+            🔥 Enterprise VIP ($25k+)
+          </button>
+          <button type="button" onclick="fillPreset('agency')" class="text-[11px] px-2.5 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 hover:bg-amber-500/25">
+            ⚡ Agency Retainer ($8k)
+          </button>
+          <button type="button" onclick="fillPreset('standard')" class="text-[11px] px-2.5 py-1.5 rounded-lg bg-sky-500/15 border border-sky-500/30 text-sky-300 hover:bg-sky-500/25">
+            📋 Standard Lead ($1.5k)
+          </button>
+        </div>
+
+        <form id="inquiryForm" class="space-y-3 text-xs">
+          <div>
+            <label class="block text-slate-400 mb-1">Target Webhook URL (Local Simulator or Live n8n)</label>
+            <input id="webhookUrl" type="text" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-200 font-mono text-[11px]" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-slate-400 mb-1">Contact Name</label>
+              <input id="name" required type="text" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Work Email</label>
+              <input id="email" required type="email" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Company Name</label>
+            <input id="company" required type="text" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-slate-400 mb-1">Estimated Budget</label>
+              <input id="budget" required type="text" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Timeline</label>
+              <input id="timeline" required type="text" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Project Inquiry Message</label>
+            <textarea id="message" required rows="3" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"></textarea>
+          </div>
+          <button type="submit" id="submitBtn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-orange-600 to-rose-600 hover:from-orange-500 hover:to-rose-500 text-white font-semibold text-sm transition shadow">
+            🚀 Trigger Inbound Webhook Pipeline
+          </button>
+          <div id="dispatchStatus" class="text-xs text-slate-400"></div>
+        </form>
+      </section>
+
+      <!-- Right: Live Execution Log Dashboard -->
+      <section class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-sm font-semibold text-white">Live Workflow Execution Log &amp; Node Trace</h2>
+            <p class="text-xs text-slate-400">Real-time record of AI scoring, routing branch, CRM sync, Slack alerts, and Gmail auto-replies.</p>
+          </div>
+          <button onclick="clearLogs()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300">
+            Clear Logs
+          </button>
+        </div>
+
+        <div id="logsContainer" class="space-y-3 overflow-y-auto max-h-[560px] pr-1">
+          <div class="text-xs text-slate-500 text-center py-12 border border-dashed border-slate-800 rounded-xl">
+            No executions yet. Pick a preset on the left and click <strong>Trigger Inbound Webhook Pipeline</strong>.
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const PRESETS = {
+      enterprise: {
+        name: "Rachel Adams",
+        email: "rachel.adams@novacrm.io",
+        company: "NovaCRM Enterprise",
+        budget: "$25,000+",
+        timeline: "Immediate (within 2 weeks)",
+        message: "We receive 400+ inbound B2B demo requests per month and need an n8n + AI qualification pipeline that syncs with HubSpot, alerts Slack for enterprise deals, and sends tailored auto-replies."
+      },
+      agency: {
+        name: "Devon Carter",
+        email: "devon@velocityb2b.co",
+        company: "Velocity B2B Agency",
+        budget: "$8,000",
+        timeline: "This month",
+        message: "Looking to automate our client onboarding, lead enrichment, and custom website chatbot workflows using Python and n8n on our own API keys."
+      },
+      standard: {
+        name: "Samir Roy",
+        email: "samir@indielaunch.dev",
+        company: "IndieLaunch Studio",
+        budget: "$1,500",
+        timeline: "Exploring for next quarter",
+        message: "Just curious about adding a simple FAQ contact form helper to our small landing page sometime in Q2."
+      }
+    };
+
+    function fillPreset(key) {
+      const p = PRESETS[key];
+      document.getElementById("name").value = p.name;
+      document.getElementById("email").value = p.email;
+      document.getElementById("company").value = p.company;
+      document.getElementById("budget").value = p.budget;
+      document.getElementById("timeline").value = p.timeline;
+      document.getElementById("message").value = p.message;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    async function loadLogs() {
+      const res = await fetch("/api/logs");
+      const data = await res.json();
+      document.getElementById("statTotal").textContent = data.stats.total_processed;
+      document.getElementById("statVip").textContent = data.stats.vip_routed;
+      document.getElementById("statStd").textContent = data.stats.standard_routed;
+      document.getElementById("statLatency").textContent = data.stats.avg_latency_ms + " ms";
+
+      const box = document.getElementById("logsContainer");
+      if (!data.logs.length) {
+        box.innerHTML = `<div class="text-xs text-slate-500 text-center py-12 border border-dashed border-slate-800 rounded-xl">
+          No executions yet. Pick a preset on the left and click <strong>Trigger Inbound Webhook Pipeline</strong>.
+        </div>`;
+        return;
+      }
+
+      box.innerHTML = data.logs.map(log => {
+        const isVip = log.tier === "HIGH_VALUE";
+        const badge = isVip
+          ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-semibold">🔥 HIGH_VALUE (${log.lead_score}/10)</span>`
+          : `<span class="px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/30 font-semibold">📋 ${escapeHtml(log.tier)} (${log.lead_score}/10)</span>`;
+
+        const nodesHtml = (log.nodes || []).map(n => {
+          const dot = n.status === "success" ? "bg-emerald-400" : (n.status === "skipped" ? "bg-slate-500" : "bg-rose-500");
+          return `<div class="flex items-start gap-2 text-[11px]">
+            <span class="w-2 h-2 rounded-full ${dot} mt-1 shrink-0"></span>
+            <div><span class="font-medium text-slate-200">${escapeHtml(n.node)}:</span> <span class="text-slate-400">${escapeHtml(n.detail)}</span></div>
+          </div>`;
+        }).join("");
+
+        return `
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-2.5 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-orange-400">${escapeHtml(log.execution_id)}</span>
+                <span class="font-semibold text-white">${escapeHtml(log.company)}</span>
+                <span class="text-slate-400">(${escapeHtml(log.name)})</span>
+              </div>
+              <div class="flex items-center gap-2">
+                ${badge}
+                <span class="text-[11px] text-slate-500">${log.latency_ms} ms</span>
+              </div>
+            </div>
+            <div class="text-slate-300">${escapeHtml(log.summary)}</div>
+            <div class="bg-slate-900/90 border border-slate-800 rounded-lg p-2.5 space-y-1.5">
+              ${nodesHtml}
+            </div>
+            <details class="text-[11px] text-slate-400">
+              <summary class="cursor-pointer text-sky-400 hover:underline">Preview Gmail Auto-Reply &amp; Next Action</summary>
+              <div class="mt-2 p-3 rounded-lg bg-slate-900 border border-slate-800 space-y-1.5">
+                <div><strong class="text-slate-200">Subject:</strong> ${escapeHtml(log.auto_reply_subject)}</div>
+                <div class="whitespace-pre-wrap text-slate-300">${escapeHtml(log.auto_reply_body)}</div>
+                <div class="pt-1 border-t border-slate-800 text-emerald-300"><strong>Recommended Action:</strong> ${escapeHtml(log.recommended_action)}</div>
+              </div>
+            </details>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function clearLogs() {
+      await fetch("/api/logs/clear", { method: "POST" });
+      await loadLogs();
+    }
+
+    document.getElementById("demoToggle").addEventListener("change", (e) => {
+      const lbl = document.getElementById("modeLabel");
+      lbl.textContent = e.target.checked ? "Demo Mock Mode" : "Live AI API Mode";
+      lbl.className = e.target.checked ? "text-emerald-400 font-medium" : "text-amber-400 font-medium";
+    });
+
+    document.getElementById("inquiryForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const statusEl = document.getElementById("dispatchStatus");
+      statusEl.textContent = "Dispatching webhook payload...";
+      const payload = {
+        webhook_url: document.getElementById("webhookUrl").value,
+        inquiry: {
+          name: document.getElementById("name").value,
+          email: document.getElementById("email").value,
+          company: document.getElementById("company").value,
+          budget: document.getElementById("budget").value,
+          timeline: document.getElementById("timeline").value,
+          message: document.getElementById("message").value,
+          demo_mode: document.getElementById("demoToggle").checked,
+        }
+      };
+      try {
+        const res = await fetch("/api/dispatch", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          statusEl.textContent = "Error: " + (data.detail || "Webhook failed");
+          return;
+        }
+        statusEl.textContent = `✅ HTTP ${data.http_status} — Pipeline executed cleanly!`;
+        await loadLogs();
+      } catch (err) {
+        statusEl.textContent = "Error: " + err.message;
+      }
+    });
+
+    async function init() {
+      const res = await fetch("/api/config");
+      const cfg = await res.json();
+      document.getElementById("webhookUrl").value = cfg.default_webhook_url;
+      document.getElementById("demoToggle").checked = cfg.demo_mode;
+      fillPreset("enterprise");
+      await loadLogs();
+    }
+    init();
+  </script>
+</body>
+</html>
