@@ -1,55 +1,66 @@
 # 📤 Upload Kit — Projects 04, 05, 06
 
-Copy-paste text for **Contra**, **Upwork** and **LinkedIn**, one file per project:
-- [`04-landing-page.md`](./04-landing-page.md)
-- [`05-carousel-designer.md`](./05-carousel-designer.md)
-- [`06-proposal-pdf.md`](./06-proposal-pdf.md)
+Everything needed to list the three design projects on **Contra**, **Upwork** and **LinkedIn**, with the slow parts already done.
 
-I cannot log in to Contra, Upwork or LinkedIn for you, so the posting is still yours to do. Everything else is ready: the code, the screenshots, the titles, the descriptions, the tags and the prices.
-
----
-
-## 1. Files to upload, per project
-
-| Project | Main image | Extra images | Live demo |
-|---|---|---|---|
-| 04 Landing page | `media/04-conversion-landing-page/01_hero_and_queue.png` | `02_pricing_three_tiers.png`, `03_cta_form.png`, `00_full_page.png` | `http://127.0.0.1:8504` |
-| 05 Carousel designer | `media/05-carousel-design/01_designer_ui_ai_agency_midnight.png` | `02_designer_ui_dental_clinic_warm_paper.png`, `03_slide_hook_1080x1350.png`, `04_slide_stat_1080x1350.png` | `http://127.0.0.1:8505` |
-| 06 Proposal PDF | `media/06-proposal-pdf/01_designer_ui_pdf_preview.png` | `02_cover_page.png`, `03_executive_summary_scope.png`, `04_investment_next_steps.png` | `http://127.0.0.1:8506` |
-
-GitHub folders:
-- https://github.com/rkt181229/ai-automation-portfolio/tree/main/04-conversion-landing-page
-- https://github.com/rkt181229/ai-automation-portfolio/tree/main/05-instagram-carousel-designer
-- https://github.com/rkt181229/ai-automation-portfolio/tree/main/06-proposal-pdf-designer
+| File | Project |
+|---|---|
+| [`04-landing-page.md`](./04-landing-page.md) | Conversion landing page + lead form |
+| [`05-carousel-designer.md`](./05-carousel-designer.md) | Instagram carousel designer |
+| [`06-proposal-pdf.md`](./06-proposal-pdf.md) | Client proposal PDF designer |
 
 ---
 
-## 2. Contra — add 3 portfolio projects + 2 services
+## The boring parts are done already
 
-1. Go to https://contra.com/ravi_kumar_tanti_ac476pqu/work and choose **Add project**.
-2. Paste the **Contra title** and **Contra description** from each kit file.
-3. Upload the images in the order listed above. The first image is the cover.
-4. Add the links: GitHub folder + demo port if you host it.
-5. Tags and price are in each kit file.
-6. For the two services, go to https://contra.com/ravi_kumar_tanti_ac476pqu/services and choose **Add service**.
-
-## 3. Upwork — add 3 Project Catalog offers
-
-1. Go to **Project Catalog** in your Upwork account and choose **Create a new project**.
-2. Use the **Upwork title**, **Upwork description** and **price tiers** from each kit file.
-3. Upload the same images. Upwork wants the first image at 1000 × 750 px or larger, so crop the cover image if needed.
-4. Add the skills/tags listed in the kit file.
-
-## 4. LinkedIn — 3 posts, one per project
-
-1. Each kit file has a post caption and 3 hashtags.
-2. Post the cover image with the caption, or post a carousel document (for project 05, use `linkedin-assets/sample_ig_carousel.pdf` style).
-3. Add each project to the **Projects** section of your profile with the GitHub link.
+1. **Cover images at the exact sizes each site asks for** — `upload-kit/images/`
+   - `04_upwork_1000x750.png`, `05_…`, `06_…` → Upwork wants 1000 × 750
+   - `04_contra_1920x1080.png`, `05_…`, `06_…` → wide covers for Contra and LinkedIn
+   - Rebuild them any time with `./.venv/Scripts/python.exe upload-kit/build_covers.py`
+2. **A LinkedIn document post** — `linkedin-assets/design_system_carousel_1080x1350.pdf` (6 pages, the AI agency carousel). Upload it as a **Document** post; it reads as a slide deck and gets far more reach than 6 separate images.
+   - Rebuild with `./.venv/Scripts/python.exe upload-kit/build_linkedin_pdf.py`
+3. **Three different posts, not one template** — each project has its own angle:
+   - 04 is a client story ("our ads work, our page does not")
+   - 05 is a time measurement (112 minutes → 20)
+   - 06 is a loss and a fix ($3,000 deal, signed elsewhere)
+   Different lengths, different hashtags, no repeated skeleton.
 
 ---
 
-## 5. Before you post — 3 checks
+## What still needs you
 
-1. **Demo links:** the apps run on `127.0.0.1`, so they are not public. If you want a clickable demo, host it (Render, Railway or Fly.io all run FastAPI) and put that URL in the post.
-2. **Contact details:** `proposal_data.py` uses `ravi@example.com`. Put your real email there, then rebuild the PDF (project 06).
-3. **Numbers:** every metric in the demos is labelled illustrative. Keep the label. Do not claim a measured client result you do not have.
+**The sites are signed out.** LinkedIn, Contra and Upwork all open in the browser as a stranger, so nothing can be posted until a login happens.
+
+Fastest path:
+1. In the browser panel, open https://www.linkedin.com/login and sign in (email + password + any code).
+2. Do the same on https://contra.com/login and https://www.upwork.com/ab/account-security/login.
+3. Tell me "signed in". I will then open the right pages, paste the text from this kit and save the projects.
+
+I will not ask for your password and I will not type one. You sign in; I do the rest.
+
+**Or** paste the text yourself: open the kit file, copy the block for the site, upload the matching image, save.
+
+---
+
+## Posting order (so it does not look automated)
+
+Do not post all three on all three sites on the same day.
+
+| Day | Where | What |
+|---|---|---|
+| Day 1 | LinkedIn | Project 04 story post (no document) |
+| Day 2 | Contra | Project 04 project + cover |
+| Day 3 | LinkedIn | Project 05 as a Document post (the PDF) |
+| Day 4 | Contra + Upwork | Project 05 listing |
+| Day 6 | Upwork | Project 04 catalog item |
+| Day 7 | LinkedIn | Project 06 loss-and-fix post |
+| Day 8 | Contra + Upwork | Project 06 listing |
+
+Rule of thumb: one public post a day, and only link the GitHub folder when the post has a story worth reading.
+
+---
+
+## 3 checks before any post goes live
+
+1. **Demo links:** every app runs on `127.0.0.1`, so they are not public. Host 04–06 first (Render, Railway or Fly.io) if you want clickable demos in the post. Otherwise link the GitHub folder only.
+2. **Contact details:** `06-proposal-pdf-designer/proposal_data.py` uses `ravi@example.com`. Put your real email there and rebuild the PDF.
+3. **Numbers:** all metrics in the demos are illustrative. Keep the labels. Do not claim a measured client result that did not happen.

@@ -1,81 +1,78 @@
 # Project 06 — Client Proposal & Executive PDF Designer
 
 Repo: `06-proposal-pdf-designer` · Port `8506`
+Cover images: `upload-kit/images/06_upwork_1000x750.png`, `upload-kit/images/06_contra_1920x1080.png`
+PDF pages: `media/06-proposal-pdf/02_cover_page.png`, `03_executive_summary_scope.png`, `04_investment_next_steps.png`
 
 ---
 
 ## Contra
 
 **Title**
-Branded Client Proposal PDF — Built in One Click
+The proposal that gets the "Approved" reply
 
 **Description**
-Clients decide in the first 10 seconds. A plain-text quote loses that moment.
+A cheap-looking quote invites a price negotiation. A structured proposal invites a decision.
 
-This build produces a branded A4 proposal in one click:
-• Full-bleed cover with the title, one-line promise, client block and price box
-• Executive summary with 4 headline metrics
-• Scope of work table: deliverable, what you get, days
-• Delivery timeline table: phase, work, outcome
-• Investment table with a total row and payment notes
-• Why-work-with-me, next steps and a signature block
+This is a 6-section A4 proposal that builds itself from the deal notes:
 
-Every page carries a thin accent bar, the brand line, the client name and a page number. The whole deck is code, so 20 proposals cost the same effort as one.
+Cover: title, one-line promise, client block, price box.
+01 Executive summary: the outcome in one line, then the numbers.
+02 Scope of work: deliverable, what the client gets, days.
+03 Delivery timeline: phase, work, outcome.
+04 Investment: line items, total, payment split.
+05 Why work with me. 06 Next steps with a signature block.
 
-Built with Python and ReportLab, with PyMuPDF page previews in the browser and a downloadable PDF.
+Every page carries the brand line, the client name and a page number. The whole deck is code, so proposal twenty costs the same as proposal one.
+
+The demo ships with two complete examples: an AI lead engine and a RAG chatbot for a dental clinic.
 
 **Tags**
-Presentation Design · PDF Design · Business Writing · Proposal Writing · Python · ReportLab · Brand Design
+Presentation Design · PDF Design · Business Writing · Reportlab · Brand Design
 
 **Price**
-$350 fixed · 3-day delivery. One template, one finished proposal, source code included.
+$350 fixed · 3 days · one proposal, template code included
 
 ---
 
 ## Upwork — Project Catalog
 
 **Title**
-I will design a branded client proposal or pitch deck PDF that wins the deal
+I will design a client proposal PDF with pricing, scope and timeline
 
 **Description**
-You send me the deal details. You get a proposal that looks like it came from a 20-person firm.
+You send the deal details. I send back a proposal that looks like it came from a firm with a back office.
 
-The deck has six sections: executive summary with headline metrics, scope of work, delivery timeline, investment table, why-work-with-me, and next steps with a signature block. It opens on a full-bleed branded cover with your client's name and the price.
+The order of sections is deliberate. Outcome first, so the client knows what changes. Scope and timeline second, so the price looks earned. Payment terms last, once the value is clear.
 
-You will receive:
-• A finished A4 PDF, print and email ready
-• The template code, so you can rebuild it for every new client
-• A short walkthrough video
-• One revision round within 7 days
+You receive the finished A4 PDF, print and email ready, plus the template code so you can rebuild it for the next client without paying me again. One revision round inside 7 days.
 
-Send your client name, scope and price. I will send the cover page for approval on day 1.
+If your proposal is still a paragraph in an email with a number at the bottom, this is the smallest fix with the biggest effect on close rate.
 
 **Tags**
-Proposal Design · Pitch Deck · PDF Design · Presentation Design · Business Proposal · Reportlab
+Proposal Design · Pitch Deck · PDF Design · Presentation Design · Business Proposal
 
 **Tiers**
 | Tier | Price | Delivery |
 |---|---|---|
-| 1 proposal PDF + template code | $350 | 3 days |
-| Proposal + 1-page executive summary PDF | $500 | 4 days |
-| Proposal + 12-slide pitch deck PDF | $850 | 6 days |
+| 1 proposal PDF + template | $350 | 3 days |
+| Proposal + 1-page summary PDF | $500 | 4 days |
+| Proposal + 12-slide deck PDF | $850 | 6 days |
 
 ---
 
 ## LinkedIn post
 
-A proposal is not a price. It is the first sample of your work.
+I lost a $3,000 project last year, and the reason still annoys me.
 
-I built a generator that turns deal notes into a branded 6-section A4 PDF:
+The work was right. The price was fair. I sent it as an email with four short paragraphs and a number at the bottom.
 
-→ Cover with the client name and the price
-→ Executive summary with 4 hard metrics
-→ Scope of work with days per deliverable
-→ Timeline, investment table, next steps
-→ Signature block that asks for one reply
+Two days later the client signed with someone whose quote was 30% more expensive.
 
-Same brand on every page. Cover, tables, footer and page numbers all come from code.
+So I rebuilt the way I send proposals. Now it is 6 sections in one PDF: the outcome in one line, scope with days per item, a timeline, a clean investment table, and next steps that ask for a single reply.
 
-Send the proposal the same afternoon as the call, not two days later.
+Same work, same price. The only change is that the client can see the thinking.
 
-#PresentationDesign #Freelance #ProposalWriting
+The cover page and the page layout are generated from code, so I can send it the same afternoon as the call.
+
+#Freelance #ProposalWriting #PresentationDesign

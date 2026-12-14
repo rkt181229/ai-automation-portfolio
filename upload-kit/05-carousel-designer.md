@@ -1,79 +1,75 @@
 # Project 05 — Instagram Carousel Designer (1080 × 1350 PNG)
 
 Repo: `05-instagram-carousel-designer` · Port `8505`
+Cover images: `upload-kit/images/05_upwork_1000x750.png`, `upload-kit/images/05_contra_1920x1080.png`
+Rendered slides: `media/05-carousel-design/03_slide_hook_1080x1350.png`, `04_slide_stat_1080x1350.png`
+LinkedIn document post: `linkedin-assets/design_system_carousel_1080x1350.pdf` (6 pages)
 
 ---
 
 ## Contra
 
 **Title**
-Instagram Carousel Design System — 6 Slides, 1 Click
+Carousels from one content file, not 20 slides by hand
 
 **Description**
-Agencies need 20+ branded carousel slides every month. Hand-building each one eats a full day.
+Be honest about the time cost: a 6-slide carousel takes about two hours in a design tool. Ten a month is two working days.
 
-This build turns a carousel into a design system:
-• 5 ready layout types — hook, point, stat, quote, CTA
-• 3 brand themes, so a dental clinic and a SaaS brand share the same grid without looking alike
-• A fixed safe margin, a fixed type scale and a progress dot on every slide
-• Server-side rendering with Pillow: the output is a 1080 × 1350 PNG you can post as-is
-• One-click zip download of the full set
+This build removes the layout work. You write the words, the server renders the slides.
 
-You give me the content and the brand colors. You get a theme you can reuse for every future carousel, plus the copy laid out and ready to post.
+5 layouts cover most posts: hook, point, stat, quote, CTA.
+3 themes, so a dental clinic and a SaaS brand share the same grid and still look different.
+One safe margin and one type scale across the set, so the set looks designed and not assembled.
+Output is 1080 × 1350 PNG, ready for Instagram and LinkedIn. One click downloads the zip.
 
-Built with Python, Pillow and FastAPI. The theme is 8 colors, so a client rebrand is a 2-minute change.
+The theme is 8 colors. A rebrand is a two-minute edit, and every past carousel can be re-rendered from the same content file.
 
 **Tags**
-Graphic Design · Social Media Design · Instagram · Brand Design · Python · Pillow · Content Design
+Graphic Design · Social Media Design · Brand Systems · Python · Content Design
 
 **Price**
-$250 fixed · 4-day delivery. One theme, one 6-slide carousel, source files included.
+$250 fixed · 4 days · one carousel, one theme, source included
 
 ---
 
 ## Upwork — Project Catalog
 
 **Title**
-I will design and generate Instagram carousel slides in your brand style (1080 × 1350)
+I will build a reusable Instagram carousel template and 6 branded slides
 
 **Description**
-You write the idea. I deliver a full carousel your team can reuse forever.
+You get a system, not one post.
 
-Each carousel has 6 slides: a hook that stops the scroll, three points with real substance, a proof slide with a number, and a CTA slide. Every slide shares one grid, one type scale and one footer with your handle.
+First I build a theme from your brand colors. Then I lay out six slides that tell one story: a hook that stops the scroll, three points with real substance, a proof slide with a number, and a CTA.
 
-What you receive:
-• 6 PNG slides at 1080 × 1350 px, ready for Instagram and LinkedIn
-• A reusable theme file (8 colors) for future carousels
-• Editable content file so your VA can swap the copy
-• A short walkthrough video
+Every slide uses the same margin, the same type scale and the same footer. That consistency is what makes a carousel look like a brand and not like six separate images.
 
-Send your brand colors and your topic. I will send the hook slide first for approval.
+Deliverables: 6 PNGs at 1080 × 1350, the theme file for future posts, an editable content file your VA can copy, and a short walkthrough video.
+
+Tell me your colors and your topic. You will get the hook slide first, so you can approve the direction before I build the set.
 
 **Tags**
-Instagram · Carousel Design · Social Media Design · Graphic Design · Content Marketing · Canva Alternative
+Instagram · Carousel Design · Social Media Design · Graphic Design · Content Marketing
 
 **Tiers**
 | Tier | Price | Delivery |
 |---|---|---|
-| 1 carousel (6 slides) + reusable theme | $250 | 4 days |
+| 1 carousel (6 slides) + theme | $250 | 4 days |
 | 3 carousels + theme library | $650 | 7 days |
-| Monthly retainer: 4 carousels | $800/mo | Ongoing |
+| 4 carousels a month | $800/mo | Ongoing |
 
 ---
 
 ## LinkedIn post
 
-Your carousel does not need a designer. It needs a system.
+I timed it once. A 6-slide Instagram carousel took me 112 minutes in a design tool. Most of that was dragging boxes, not thinking.
 
-I built one that renders Instagram slides from a content file.
+So I moved the layout into code. Now the words are the only input.
 
-→ 5 layout types: hook, point, stat, quote, CTA
-→ 3 brand themes, so two clients never look alike
-→ 1080 × 1350 PNG, posted as-is
-→ One click to download the full set
+Six slides, one grid, one type scale, three brand themes. Change 8 colors and the whole set re-renders. Ten carousels a month stopped being two working days and became twenty minutes.
 
-The whole brand is 8 colors. Change them and every slide re-renders in a second.
+Here is the part people miss: speed did not lower the quality. The fixed margin and fixed type scale are why the set looks consistent. When I laid it out by hand, slide 4 always drifted.
 
-This is how a small agency ships 20 carousels a month without a design queue.
+I posted the 6 slides of the AI agency version as a document below. Steal the structure.
 
-#GraphicDesign #SocialMediaDesign #Agency
+#SocialMediaDesign #ContentDesign #Agency
