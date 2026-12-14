@@ -32,7 +32,7 @@ Everything needed to list the three design projects on **Contra**, **Upwork** an
 |---|---|
 | Upwork | **Live.** 3 Catalog projects, approved and visible |
 | Contra | **Live.** 3 work items published, newest first on the profile |
-| LinkedIn | Not posted yet — needs your login |
+| LinkedIn | **Live.** Carousel story post published (text + GitHub link) |
 
 Contra work items (published):
 
@@ -52,7 +52,7 @@ Two things to tune in the Upwork dashboard when you have a minute: each project 
 
 ## What still needs you
 
-**LinkedIn is signed out.** It opens in the browser as a stranger, so nothing can be posted until a login happens.
+**LinkedIn document post:** the story post is live, but the PDF is not attached. The browser tools cannot load a local file into LinkedIn's upload field. To add it yourself: Start a post, click More, then Add a document, and pick `linkedin-assets/design_system_carousel_1080x1350.pdf`.
 
 Fastest path:
 1. In the browser panel, open https://www.linkedin.com/login and sign in.
